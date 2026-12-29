@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>タイヤ外径・メーター誤差計算機</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+  <!-- ヘッダー -->
+  <header class="app-header">
+    <h1>タイヤ外径・メーター誤差計算機</h1>
+    <p class="subtitle">インチアップ・スタッドレス交換時の外径差や速度誤差をかんたん比較</p>
+  </header>
+
+  <main>
+    <!-- サイズ入力エリア -->
+    <section class="card input-section" aria-label="タイヤサイズ入力">
+      <div class="input-grid">
+        <!-- 純正サイズ -->
+        <div class="size-group">
+          <h2 class="group-title">
+            <span class="dot dot-std"></span>純正サイズ（基準）
+          </h2>
+          <div class="select-row">
+            <div class="field">
+              <label for="std-width">幅 (mm)</label>
+              <select id="std-width"></select>
+            </div>
+            <span class="sep">/</span>
+            <div class="field">
+              <label for="std-aspect">扁平率 (%)</label>
+              <select id="std-aspect"></select>
+            </div>
+            <span class="sep">R</span>
+            <div class="field">
+              <label for="std-rim">インチ</label>
+              <select id="std-rim"></select>
+            </div>
+          </div>
+          <p class="size-preview" id="std-preview">215/45R17</p>
+        </div>
+
+        <!-- 変更後サイズ -->
+        <div class="size-group">
+          <h2 class="group-title">
+            <span class="dot dot-new"></span>変更後サイズ
+          </h2>
+          <div class="select-row">
+            <div class="field">
+              <label for="new-width">幅 (mm)</label>
+              <select id="new-width"></select>
+            </div>
+            <span class="sep">/</span>
+            <div class="field">
+              <label for="new-aspect">扁平率 (%)</label>
+              <select id="new-aspect"></select>
+            </div>
+            <span class="sep">R</span>
+            <div class="field">
+              <label for="new-rim">インチ</label>
+              <select id="new-rim"></select>
+            </div>
+          </div>
+          <p class="size-preview" id="new-preview">245/40R18</p>
+        </div>
+      </div>
+
+      <!-- 基準速度の任意入力・URL共有 -->
+      <div class="controls-bar">
+        <div class="speed-input-group">
+          <label for="base-speed">基準速度（km/h・整数）</label>
+          <div class="speed-input-row">
+            <input
+                    type="number"
+                    id="base-speed"
+                    min="1"
+                    max="300"
+                    step="1"
+                    value="100"
+                    inputmode="numeric"
+            >
+            <span class="unit">km/h</span>
+          </div>
+          <p class="error-msg" id="validation-error" role="alert" hidden></p>
+        </div>
+
+        <div class="share-group">
+          <button type="button" id="copy-url-btn" class="btn-secondary">比較URLをコピー</button>
+          <span id="copy-status" class="copy-status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 計算結果サマリー -->
+    <section class="card result-section" aria-label="計算結果サマリー">
+      <div class="result-header">
+        <h2>計算結果</h2>
+        <span id="status-badge" class="badge badge-ok">適正範囲の目安</span>
+      </div>
+
+      <div class="summary-grid">
+        <div class="stat-box">
+          <span class="stat-label">純正外径</span>
+          <span class="stat-value"><span id="res-std-diameter">--</span><small>mm</small></span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">変更後外径</span>
+          <span class="stat-value"><span id="res-new-diameter">--</span><small>mm</small></span>
+        </div>
+        <div class="stat-box highlight">
+          <span class="stat-label">外径差</span>
+          <span class="stat-value" id="res-diff">--</span>
+        </div>
+        <div class="stat-box highlight">
+          <span class="stat-label">車高の変化（理論値）</span>
+          <span class="stat-value" id="res-height-diff">--</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">円周差</span>
+          <span class="stat-value" id="res-circ-diff">--</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">円周変化率</span>
+          <span class="stat-value" id="res-circ-rate">--</span>
+        </div>
+        <div class="stat-box highlight-full">
+          <span class="stat-label">スピードメーター誤差率</span>
+          <span class="stat-value" id="res-error-rate">--</span>
+          <p class="stat-note" id="res-error-note">--</p>
+          <p class="stat-subnote" id="res-base-speed-note">--</p>
+        </div>
+      </div>
+
+      <!-- 寸法詳細比較（サイドウォール・リム径mm換算・円周） -->
+      <p class="scroll-hint" aria-hidden="true">← 表を横にスクロールできます →</p>
+      <div class="table-wrap detail-table-wrap">
+        <table class="speed-table detail-table">
+          <thead>
+          <tr>
+            <th>項目</th>
+            <th>純正</th>
+            <th>変更後</th>
+            <th>差</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td>サイドウォール高さ</td>
+            <td id="det-std-sidewall">--</td>
+            <td id="det-new-sidewall">--</td>
+            <td id="det-diff-sidewall">--</td>
+          </tr>
+          <tr>
+            <td>リム径（mm換算）</td>
+            <td id="det-std-rim-mm">--</td>
+            <td id="det-new-rim-mm">--</td>
+            <td id="det-diff-rim-mm">--</td>
+          </tr>
+          <tr>
+            <td>タイヤ円周</td>
+            <td id="det-std-circ">--</td>
+            <td id="det-new-circ">--</td>
+            <td id="det-diff-circ">--</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 外径比較SVG図解 -->
+    <section class="card svg-section" aria-label="タイヤ外径比較図解">
+      <h2>外径比較イメージ（SVG図解）</h2>
+      <p class="section-desc">純正と変更後のタイヤ外径・リム径を重ねて表示しています（同心円・実縮尺比率）。</p>
+      <div class="svg-wrapper">
+        <svg id="tire-svg" viewBox="0 0 360 316" role="img" aria-label="純正と変更後タイヤの外径比較図">
+          <!-- JSで動的描画 -->
+        </svg>
+      </div>
+      <div class="svg-legend">
+        <span class="legend-item"><span class="legend-line legend-std"></span>純正タイヤ</span>
+        <span class="legend-item"><span class="legend-line legend-new"></span>変更後タイヤ</span>
+      </div>
+    </section>
+
+    <!-- スピードメーター早見表 -->
+    <section class="card table-section" aria-label="スピードメーター早見表">
+      <h2>スピードメーター早見表</h2>
+      <p class="section-desc">メーター表示速度に対する、変更後タイヤでの実速度の目安です。</p>
+      <div class="table-wrap">
+        <table class="speed-table">
+          <thead>
+          <tr>
+            <th>メーター表示</th>
+            <th>実速度の目安</th>
+            <th>速度差</th>
+          </tr>
+          </thead>
+          <tbody id="speed-table-body">
+          <!-- JSで動的生成 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FAQ・使い方セクション -->
+    <section class="card faq-section" aria-label="使い方・よくある質問">
+      <h2>使い方・よくある質問（FAQ）</h2>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>タイヤ外径はどのように計算していますか？</summary>
+          <div class="faq-body">
+            <p>以下の理論式で計算しています。</p>
+            <p class="formula">タイヤ外径 (mm) ＝ リム径 (インチ) × 25.4 ＋ 2 ×（タイヤ幅 (mm) × 扁平率 (%) ÷ 100）</p>
+            <p>サイドウォール高さは「タイヤ幅 × 扁平率 ÷ 100」、タイヤ円周は「タイヤ外径 × π」で算出しています。</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>メーター誤差の見方を教えてください</summary>
+          <div class="faq-body">
+            <p>変更後のタイヤ外径が純正より<strong>大きい（誤差率がプラス）</strong>場合、タイヤ1回転で進む距離が長くなるため、メーター表示よりも実際の速度が<strong>速く</strong>なります（速度超過に注意）。</p>
+            <p>逆に外径が<strong>小さい（誤差率がマイナス）</strong>場合、メーター表示よりも実際の速度が<strong>遅く</strong>なります。</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>車高変化の意味は何ですか？</summary>
+          <div class="faq-body">
+            <p>車軸はタイヤの中心にあるため、外径変化の半分（<strong>外径差 ÷ 2</strong>）が理論上の車高変化になります。たとえば外径が +10mm 大きくなった場合、車高は理論上 +5mm アップします。</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>計算結果に関する注意事項はありますか？</summary>
+          <div class="faq-body">
+            <p>表示される外径・円周・車高変化・実速度はすべて<strong>理論値</strong>です。同じサイズ表記でも、タイヤメーカー・銘柄・溝の残り（摩耗具合）・空気圧・車両の荷重状態によって実際の外径は異なります。</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>この結果が適正範囲なら車検に通り、装着できますか？</summary>
+          <div class="faq-body">
+            <p>いいえ。本ツールは車検適合性や車両への装着可否（フェンダー干渉・ブレーキ干渉・ロードインデックス等）を保証するものではありません。最終的な判断は、必ずディーラー・整備工場・タイヤ専門店等でご確認ください。</p>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- フッター（免責事項） -->
+  <footer class="app-footer">
+    <p class="disclaimer">
+      ※計算結果は理論値であり、タイヤメーカー・銘柄・摩耗具合・空気圧により実際の外径は異なります。<br>
+      ※車検適合や干渉の有無などの最終判断は、必ずディーラー・整備工場・専門店等でご確認ください。
+    </p>
+  </footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
