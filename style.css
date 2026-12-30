@@ -1,4 +1,3 @@
-/* 基本変数（ダーク系モダンUI） */
 :root {
   --bg-page: #0f1115;
   --bg-card: #181b22;
@@ -6,8 +5,8 @@
   --border-color: #2e3442;
   --text-main: #f3f4f6;
   --text-sub: #9ca3af;
-  --accent-std: #60a5fa;   /* 純正：ブルー */
-  --accent-new: #34d399;   /* 変更後：エメラルド */
+  --accent-std: #60a5fa;
+  --accent-new: #34d399;
   --badge-ok-bg: rgba(52, 211, 153, 0.15);
   --badge-ok-text: #34d399;
   --badge-warn-bg: rgba(251, 191, 36, 0.15);
@@ -36,7 +35,6 @@ body {
   margin: 0 auto;
 }
 
-/* ヘッダー */
 .app-header {
   text-align: center;
   margin-bottom: 24px;
@@ -54,7 +52,6 @@ body {
   color: var(--text-sub);
 }
 
-/* カード共通 */
 .card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -74,7 +71,6 @@ body {
   margin: 4px 0 14px;
 }
 
-/* 入力エリア */
 .input-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -151,7 +147,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* 基準速度入力・URLコピーバー */
 .controls-bar {
   margin-top: 18px;
   padding-top: 16px;
@@ -245,7 +240,6 @@ body {
   color: var(--badge-danger-text);
 }
 
-/* 結果サマリー */
 .result-header {
   display: flex;
   align-items: center;
@@ -326,7 +320,6 @@ body {
   color: var(--text-sub);
 }
 
-/* テーブル共通・詳細テーブル */
 .scroll-hint {
   margin-top: 14px;
   margin-bottom: 6px;
@@ -398,7 +391,6 @@ body {
   font-weight: 500;
 }
 
-/* SVG図解 */
 .svg-wrapper {
   background-color: var(--bg-input);
   border: 1px solid var(--border-color);
@@ -440,7 +432,6 @@ body {
 .legend-std { background-color: var(--accent-std); }
 .legend-new { background-color: var(--accent-new); }
 
-/* FAQ・使い方セクション */
 .faq-list {
   display: flex;
   flex-direction: column;
@@ -508,7 +499,6 @@ body {
   font-size: 0.82rem;
 }
 
-/* フッター */
 .app-footer {
   margin-top: 24px;
   text-align: center;
@@ -520,7 +510,6 @@ body {
   line-height: 1.7;
 }
 
-/* PC向けレイアウト調整 */
 @media (min-width: 640px) {
   .app-header h1 {
     font-size: 1.75rem;
@@ -552,9 +541,6 @@ body {
   }
 }
 
-/* ==================================================
- * 1. 詳細比較表：左端の項目名を固定して横スクロール可能にする
- * ================================================== */
 .detail-table {
   border-collapse: separate;
   border-spacing: 0;
@@ -568,7 +554,7 @@ body {
   text-align: left;
   color: var(--text-sub);
   font-weight: 500;
-  background-color: var(--bg-card); /* スクロール時に背後の数値が透けないようにする */
+  background-color: var(--bg-card);
   box-shadow: 2px 0 6px rgba(0, 0, 0, 0.35);
 }
 
@@ -587,14 +573,11 @@ body {
   .detail-table th:first-child,
   .detail-table td:first-child {
     min-width: 112px;
-    white-space: normal; /* 狭い画面でも左列が広がりすぎないようにする */
+    white-space: normal; 
     line-height: 1.35;
   }
 }
 
-/* ==================================================
- * 2. SVG図解：363px幅でも左右余白を減らし図を大きく表示
- * ================================================== */
 @media (max-width: 639px) {
   .svg-wrapper {
     padding: 8px 4px;
@@ -605,9 +588,6 @@ body {
   }
 }
 
-/* ==================================================
- * 3. 車高変化カード：補足文（アップ／ダウン／変化なし）を別行表示
- * ================================================== */
 .stat-value {
   font-size: 1.3rem;
   font-weight: 700;
@@ -635,7 +615,6 @@ body {
     font-size: 1.35rem;
   }
 
-  /* PC幅では数値の横にスッキリ並べる */
   .stat-value .height-dir {
     display: inline;
     margin-top: 0;
