@@ -8,17 +8,14 @@
 </head>
 <body>
 <div class="container">
-  <!-- ヘッダー -->
   <header class="app-header">
     <h1>タイヤ外径・メーター誤差計算機</h1>
     <p class="subtitle">インチアップ・スタッドレス交換時の外径差や速度誤差をかんたん比較</p>
   </header>
 
   <main>
-    <!-- サイズ入力エリア -->
     <section class="card input-section" aria-label="タイヤサイズ入力">
       <div class="input-grid">
-        <!-- 純正サイズ -->
         <div class="size-group">
           <h2 class="group-title">
             <span class="dot dot-std"></span>純正サイズ（基準）
@@ -42,7 +39,6 @@
           <p class="size-preview" id="std-preview">215/45R17</p>
         </div>
 
-        <!-- 変更後サイズ -->
         <div class="size-group">
           <h2 class="group-title">
             <span class="dot dot-new"></span>変更後サイズ
@@ -67,7 +63,6 @@
         </div>
       </div>
 
-      <!-- 基準速度の任意入力・URL共有 -->
       <div class="controls-bar">
         <div class="speed-input-group">
           <label for="base-speed">基準速度（km/h・整数）</label>
@@ -93,7 +88,6 @@
       </div>
     </section>
 
-    <!-- 計算結果サマリー -->
     <section class="card result-section" aria-label="計算結果サマリー">
       <div class="result-header">
         <h2>計算結果</h2>
@@ -133,7 +127,6 @@
         </div>
       </div>
 
-      <!-- 寸法詳細比較（サイドウォール・リム径mm換算・円周） -->
       <p class="scroll-hint" aria-hidden="true">← 表を横にスクロールできます →</p>
       <div class="table-wrap detail-table-wrap">
         <table class="speed-table detail-table">
@@ -169,13 +162,11 @@
       </div>
     </section>
 
-    <!-- 外径比較SVG図解 -->
     <section class="card svg-section" aria-label="タイヤ外径比較図解">
       <h2>外径比較イメージ（SVG図解）</h2>
       <p class="section-desc">純正と変更後のタイヤ外径・リム径を重ねて表示しています（同心円・実縮尺比率）。</p>
       <div class="svg-wrapper">
         <svg id="tire-svg" viewBox="0 0 360 316" role="img" aria-label="純正と変更後タイヤの外径比較図">
-          <!-- JSで動的描画 -->
         </svg>
       </div>
       <div class="svg-legend">
@@ -184,7 +175,6 @@
       </div>
     </section>
 
-    <!-- スピードメーター早見表 -->
     <section class="card table-section" aria-label="スピードメーター早見表">
       <h2>スピードメーター早見表</h2>
       <p class="section-desc">メーター表示速度に対する、変更後タイヤでの実速度の目安です。</p>
@@ -198,13 +188,11 @@
           </tr>
           </thead>
           <tbody id="speed-table-body">
-          <!-- JSで動的生成 -->
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- FAQ・使い方セクション -->
     <section class="card faq-section" aria-label="使い方・よくある質問">
       <h2>使い方・よくある質問（FAQ）</h2>
       <div class="faq-list">
@@ -249,7 +237,6 @@
     </section>
   </main>
 
-  <!-- フッター（免責事項） -->
   <footer class="app-footer">
     <p class="disclaimer">
       ※計算結果は理論値であり、タイヤメーカー・銘柄・摩耗具合・空気圧により実際の外径は異なります。<br>
