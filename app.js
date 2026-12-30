@@ -1,25 +1,18 @@
 'use strict';
 
-// ==================================================
-// 定数・初期設定
-// ==================================================
-const WIDTH_OPTIONS  = range(145, 335, 10); // 145〜335mm（10刻み）
-const ASPECT_OPTIONS = range(25, 85, 5);    // 25〜85%（5刻み）
-const RIM_OPTIONS    = range(12, 23, 1);    // 12〜23インチ（1刻み）
+const WIDTH_OPTIONS  = range(145, 335, 10);
+const ASPECT_OPTIONS = range(25, 85, 5);
+const RIM_OPTIONS    = range(12, 23, 1);
 
-// メーター早見表で表示する基準速度（km/h）
 const TARGET_SPEEDS = [40, 60, 80, 100];
 
-// 基準速度入力の許容範囲
 const MIN_BASE_SPEED = 1;
 const MAX_BASE_SPEED = 300;
 
-// デフォルトサイズ・デフォルト基準速度
 const DEFAULT_STD = { width: 215, aspect: 45, rim: 17 };
 const DEFAULT_NEW = { width: 245, aspect: 40, rim: 18 };
 const DEFAULT_BASE_SPEED = 100;
 
-// URLパラメータ名
 const URL_PARAMS = {
   stdWidth:  'sw',
   stdAspect: 'sa',
@@ -32,9 +25,6 @@ const URL_PARAMS = {
 
 let copyStatusTimer = null;
 
-// ==================================================
-// ユーティリティ関数
-// ==================================================
 function range(start, end, step) {
   const arr = [];
   for (let i = start; i <= end; i += step) {
@@ -59,9 +49,6 @@ function populateSelect(selectEl, values, defaultValue) {
   });
 }
 
-/**
- * 値が選択肢配列に含まれているかを検証し、不正ならフォールバック値を返す
- */
 function sanitizeOption(rawValue, allowedValues, fallback) {
   if (rawValue === null || rawValue === '') return fallback;
   const num = Number(rawValue);
@@ -69,9 +56,6 @@ function sanitizeOption(rawValue, allowedValues, fallback) {
   return num;
 }
 
-/**
- * 基準速度を検証する（1〜300の整数のみ許可）
- */
 function validateBaseSpeed(rawValue) {
   const trimmed = String(rawValue ?? '').trim();
   if (trimmed === '') {
@@ -82,7 +66,6 @@ function validateBaseSpeed(rawValue) {
     };
   }
 
-  // 小数・指数表記・記号混入を整数チェックで弾く
   if (!/^-?\d+$/.test(trimmed)) {
     return {
       valid: false,
@@ -103,9 +86,6 @@ function validateBaseSpeed(rawValue) {
   return { valid: true, value: num, message: '' };
 }
 
-// ==================================================
-// 計算ロジック関数（既存ロジックを再利用・拡張）
-// ==================================================
 function calcSidewallHeight(width, aspect) {
   return width * aspect / 100;
 }
@@ -161,13 +141,6 @@ function calculateComparison(std, next) {
   };
 }
 
-/**
- * 誤差率に応じた注意バッジ情報を返す
- * 浮動小数点演算誤差を防ぐため、外径を100倍した整数値（0.01mm単位）で厳密に比較する
- * - 外径(×100) = R * 2540 + 2 * W * A
- * - |誤差率| <= 1.5% ⇔ |変更後 - 純正| * 1000 <= 純正 * 15
- * - |誤差率| <= 3.0% ⇔ |変更後 - 純正| * 1000 <= 純正 * 30
- */
 function getStatusBadgeInfo(std, next) {
   const stdD100 = std.rim * 2540 + 2 * std.width * std.aspect;
   const newD100 = next.rim * 2540 + 2 * next.width * next.aspect;
@@ -182,9 +155,6 @@ function getStatusBadgeInfo(std, next) {
   return { text: '誤差大・要注意（±3.0%超）', className: 'badge-danger' };
 }
 
-// ==================================================
-// SVG図解描画
-// ==================================================
 function renderTireSvg(res) {
   const svg = document.getElementById('tire-svg');
   const cx = 180;
@@ -201,7 +171,6 @@ function renderTireSvg(res) {
   const isSameOuter = Math.abs(res.diameterDiff) < 0.05;
   const isSameRim = Math.abs(res.rimMmDiff) < 0.05;
 
-  // 同径時は色だけでなく「線種（青＝実線／緑＝破線）」と「太さ」を変えて重なりを判別
   const stdOuterDash = isSameOuter ? '' : 'stroke-dasharray="7 4"';
   const stdOuterWidth = isSameOuter ? '4.5' : '2.5';
   const newOuterDash = isSameOuter ? 'stroke-dasharray="8 8"' : '';
@@ -248,9 +217,6 @@ function renderTireSvg(res) {
   `;
 }
 
-// ==================================================
-// URLパラメータ保存・復元・コピー
-// ==================================================
 function buildShareUrl(std, next, baseSpeed) {
   const url = new URL(window.location.href);
   const params = new URLSearchParams();
@@ -292,7 +258,6 @@ function syncUrlWithState(std, next, baseSpeed) {
   try {
     window.history.replaceState(null, '', newUrl);
   } catch {
-    // file:// 環境など履歴更新が制限される環境では無視
   }
 }
 
@@ -312,7 +277,6 @@ async function copyShareUrl() {
   const speedInput = document.getElementById('base-speed');
   const speedCheck = validateBaseSpeed(speedInput.value);
 
-  // エラー中はURLコピーを禁止
   if (!speedCheck.valid) {
     showCopyStatus('入力エラーを解消してからコピーしてください', true);
     return;
@@ -322,7 +286,6 @@ async function copyShareUrl() {
   const next = getSelectedSize('new');
   const shareUrl = buildShareUrl(std, next, speedCheck.value);
 
-  // 履歴が更新できる環境ではアドレスバーも最新に同期
   syncUrlWithState(std, next, speedCheck.value);
 
   try {
@@ -348,9 +311,6 @@ async function copyShareUrl() {
   }
 }
 
-// ==================================================
-// DOM操作・描画関数
-// ==================================================
 function getSelectedSize(prefix) {
   return {
     width:  Number(document.getElementById(`${prefix}-width`).value),
@@ -363,7 +323,6 @@ function updateUI() {
   const std = getSelectedSize('std');
   const next = getSelectedSize('new');
 
-  // 基準速度の妥当性チェック
   const speedInput = document.getElementById('base-speed');
   const errorEl = document.getElementById('validation-error');
   const copyBtn = document.getElementById('copy-url-btn');
@@ -381,21 +340,17 @@ function updateUI() {
     copyBtn.disabled = false;
   }
 
-  // サイズ表記プレビュー更新
   document.getElementById('std-preview').textContent = `${std.width}/${std.aspect}R${std.rim}`;
   document.getElementById('new-preview').textContent = `${next.width}/${next.aspect}R${next.rim}`;
 
-  // 計算実行（タイヤ寸法はサイズから算出）
   const res = calculateComparison(std, next);
 
-  // サマリー表示更新
   document.getElementById('res-std-diameter').textContent = res.stdDiameter.toFixed(1);
   document.getElementById('res-new-diameter').textContent = res.newDiameter.toFixed(1);
 
   document.getElementById('res-diff').innerHTML =
       `${formatSigned(res.diameterDiff, 1)}<small>mm</small>`;
 
-  // 変更後（単位と補足文を分離し、モバイルで不自然な途中改行を防止）
   let heightText = '±0.0<small>mm</small><span class="height-dir">（変化なし）</span>';
   if (res.heightDiff > 0.04) {
     heightText = `+${res.heightDiff.toFixed(1)}<small>mm</small><span class="height-dir">（アップ）</span>`;
@@ -409,7 +364,6 @@ function updateUI() {
   document.getElementById('res-circ-rate').innerHTML =
       `${formatSigned(res.circumferenceRate, 2)}<small>%</small>`;
 
-  // 誤差率と補足メッセージ
   document.getElementById('res-error-rate').innerHTML =
       `${formatSigned(res.errorRate, 2)}<small>%</small>`;
 
@@ -422,7 +376,6 @@ function updateUI() {
     noteEl.textContent = 'メーター表示より実際の速度が遅くなります。';
   }
 
-  // 寸法詳細テーブル更新
   document.getElementById('det-std-sidewall').textContent = `${res.stdSidewall.toFixed(1)} mm`;
   document.getElementById('det-new-sidewall').textContent = `${res.newSidewall.toFixed(1)} mm`;
   document.getElementById('det-diff-sidewall').textContent = `${formatSigned(res.sidewallDiff, 1)} mm`;
@@ -435,16 +388,13 @@ function updateUI() {
   document.getElementById('det-new-circ').textContent = `${res.newCircumference.toFixed(1)} mm`;
   document.getElementById('det-diff-circ').textContent = `${formatSigned(res.circumferenceDiff, 1)} mm`;
 
-  // 注意バッジ更新
   const badgeEl = document.getElementById('status-badge');
   const badgeInfo = getStatusBadgeInfo(std, next);
   badgeEl.textContent = badgeInfo.text;
   badgeEl.className = `badge ${badgeInfo.className}`;
 
-  // SVG図解更新
   renderTireSvg(res);
 
-  // 速度関連の結果は基準速度が有効な場合のみ表示（古い値や100km/h結果を残さない）
   const baseSpeedNoteEl = document.getElementById('res-base-speed-note');
   const tbody = document.getElementById('speed-table-body');
 
@@ -476,13 +426,9 @@ function updateUI() {
     `;
   }).join('');
 
-  // 有効な状態のみURLパラメータへ同期
   syncUrlWithState(std, next, baseSpeed);
 }
 
-// ==================================================
-// 初期化処理
-// ==================================================
 function init() {
   const initialState = loadStateFromUrl();
 
